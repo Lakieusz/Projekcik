@@ -1,0 +1,129 @@
+﻿@page "/maszyny"
+@using BlazorMonitoring.Models
+@using Microsoft.EntityFrameworkCore
+@using BlazorMonitoring.Data
+@inject AppDbContext Db
+
+<div class="container">
+    <h2 class="title">Lista Maszyn</h2>
+
+    @if (maszyny == null)
+    {
+        <p>Ładowanie danych...</p>
+    }
+    else if (!maszyny.Any())
+    {
+        <p>Brak danych w tabeli maszyn.</p>
+    }
+    else
+    {
+        <table class="styled-table">
+            <thead>
+                <tr>
+                    <th>Nazwa Maszyny</th>
+                    <th>Ostatni Pomiar</th>
+                    <th>Ruch łańcucha (na sekundę)</th>
+                    <th>Numer artykułu</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var m in maszyny)
+                {
+                    <tr>
+                        <td>@m.Nazwa</td>
+                        <td>@m.OstatniPomiar?.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                        <td>@m.RuchLancuchaNaSekunde</td>
+                        <td>@m.NumerArtykulu</td>
+                        <td>@m.Status</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+<style>
+    .container {
+        max-width: 900px;
+        margin: 40px auto;
+        text-align: center;
+        font-family: Arial, sans-serif;
+    }
+
+    .title {
+        font-size: 28px;
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    .styled-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0 auto;
+        font-size: 16px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+        .styled-table thead tr {
+            background-color: #007bff;
+            color: #fff;
+            text-align: center;
+        }
+
+        .styled-table th, .styled-table td {
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+        }
+
+        .styled-table tbody tr:nth-child(even) {
+            background-color: #f3f3f3;
+        }
+
+        .styled-table tbody tr:hover {
+            background-color: #e9ecef;
+        }
+</style>
+
+@code {
+    private List<MaszynaViewModel> maszyny;
+
+    protected override async Task OnInitializedAsync()
+    {
+        maszyny = await Db.Maszyny
+            .Select(m => new MaszynaViewModel
+            {
+                Nazwa = m.Nazwa,
+                OstatniPomiar = Db.Pomiary
+                    .Where(p => p.IdMaszyny == m.Id)
+                    .OrderByDescending(p => p.CzasPomiaru)
+                    .Select(p => p.CzasPomiaru)
+                    .FirstOrDefault(),
+                RuchLancuchaNaSekunde = Db.Pomiary
+                    .Where(p => p.IdMaszyny == m.Id)
+                    .OrderByDescending(p => p.CzasPomiaru)
+                    .Select(p => p.RuchLancuchaNaSekunde)
+                    .FirstOrDefault(),
+                NumerArtykulu = Db.Pomiary
+                    .Where(p => p.IdMaszyny == m.Id)
+                    .OrderByDescending(p => p.CzasPomiaru)
+                    .Select(p => p.NumerArtykulu)
+                    .FirstOrDefault(),
+                Status = Db.Pomiary
+                    .Where(p => p.IdMaszyny == m.Id)
+                    .OrderByDescending(p => p.CzasPomiaru)
+                    .Select(p => p.Status)
+                    .FirstOrDefault()
+            })
+            .ToListAsync();
+    }
+
+    public class MaszynaViewModel
+    {
+        public string Nazwa { get; set; }
+        public DateTime? OstatniPomiar { get; set; }
+        public double RuchLancuchaNaSekunde { get; set; }
+        public string NumerArtykulu { get; set; }
+        public string Status { get; set; }
+    }
+}

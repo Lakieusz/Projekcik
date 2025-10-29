@@ -1,0 +1,49 @@
+[
+  {
+    "ContainingType": "BlazorMonitoring.Controllers.MaszynyController",
+    "Method": "GetMaszyny",
+    "RelativePath": "api/Maszyny",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "BlazorMonitoring.Controllers.MaszynyController",
+    "Method": "GetPomiary",
+    "RelativePath": "api/Maszyny/{id}/pomiary",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  },
+  {
+    "ContainingType": "BlazorMonitoring.Controllers.MaszynyController",
+    "Method": "DodajPomiar",
+    "RelativePath": "api/Maszyny/{id}/pomiary",
+    "HttpMethod": "POST",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [
+      {
+        "Name": "id",
+        "Type": "System.Guid",
+        "IsRequired": true
+      },
+      {
+        "Name": "pomiar",
+        "Type": "Pomiary",
+        "IsRequired": true
+      }
+    ],
+    "ReturnTypes": []
+  }
+]
